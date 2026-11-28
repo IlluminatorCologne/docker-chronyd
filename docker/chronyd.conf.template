@@ -1,0 +1,16 @@
+driftfile /var/lib/chrony/chrony.drift
+makestep 1.0 3
+rtcsync
+port 123
+bindaddress 0.0.0.0
+
+server ptbtime1.ptb.de iburst
+server ptbtime2.ptb.de iburst
+
+allow CHRONY_ALLOW
+
+cmdport 323
+bindcmdaddress 127.0.0.1
+bindcmdaddress ::1
+
+logdir /var/log/chrony

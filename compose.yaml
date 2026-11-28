@@ -1,0 +1,37 @@
+services:
+  chronyd:
+    build:
+      context: .
+    image: ${CHRONYD_IMAGE:-docker-chronyd:local}
+    restart: unless-stopped
+    init: true
+    cap_add:
+      - NET_ADMIN
+    read_only: true
+    tmpfs:
+      - /run:mode=0755
+      - /tmp:mode=1777
+      - /var/log/chrony:mode=0755
+    volumes:
+      - chrony-state:/var/lib/chrony
+    environment:
+      CHRONY_ALLOW: ${CHRONY_ALLOW:-10.0.0.0/8 172.16.0.0/12 192.168.0.0/16}
+    networks:
+      chronyd-macvlan:
+        ipv4_address: ${MACVLAN_IP:?Set MACVLAN_IP to the container's LAN address}
+
+networks:
+  chronyd-macvlan:
+    name: ${MACVLAN_NETWORK:-chronyd-macvlan}
+    external: ${MACVLAN_EXTERNAL:-true}
+    driver: macvlan
+    driver_opts:
+      parent: ${MACVLAN_PARENT:-eth0}
+    ipam:
+      config:
+        - subnet: ${MACVLAN_SUBNET:?Set MACVLAN_SUBNET}
+          gateway: ${MACVLAN_GATEWAY:?Set MACVLAN_GATEWAY}
+          ip_range: ${MACVLAN_IP_RANGE:-${MACVLAN_SUBNET}}
+
+volumes:
+  chrony-state:
